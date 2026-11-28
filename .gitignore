@@ -1,0 +1,10 @@
+# Dados locais do agente (banco, logs, seletores calibrados) e perfis do Chrome com as suas sessões
+dados/
+perfis/
+config.yaml
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

@@ -1,0 +1,40 @@
+# Mercado Livre — dois canais:
+#   perguntas: perguntas pré-venda nos anúncios (públicas; só UMA resposta por pergunta)
+#   mensagens: mensagens pós-venda com o comprador
+# Os endereços abaixo são pontos de partida: na calibração você navega até a página certa e o
+# agente salva o endereço correto em dados/seletores/.
+nome: Mercado Livre
+canais:
+  perguntas:
+    descricao: Perguntas pré-venda
+    url: https://www.mercadolivre.com.br/perguntas/vendedor
+    layout: perguntas
+    limite_caracteres: 2000
+    aceita_aguarde: false   # a pergunta só aceita uma resposta: nunca mandar "vamos verificar"
+    max_itens: 40
+    seletores:
+      item_pergunta: ""
+      texto_pergunta: ""
+      produto: ""
+      nome_cliente: ""
+      botao_abrir_resposta: ""
+      campo_resposta: ""
+      botao_enviar: ""
+  mensagens:
+    descricao: Mensagens pós-venda
+    url: https://www.mercadolivre.com.br/vendas/omni/lista
+    layout: chat
+    limite_caracteres: 350   # o pós-venda do Mercado Livre limita o tamanho das mensagens
+    aceita_aguarde: true
+    max_itens: 25
+    seletores:
+      item_conversa: ""
+      nao_lida: ""
+      nome_cliente: ""
+      produto: ""
+      mensagem: ""
+      mensagem_cliente: ""
+      mensagem_loja: ""
+      texto_mensagem: ""
+      campo_mensagem: "textarea, [contenteditable='true']"
+      botao_enviar: ""

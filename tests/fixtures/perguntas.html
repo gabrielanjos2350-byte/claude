@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Perguntas de teste</title></head>
+<body>
+<h1>Perguntas sem resposta</h1>
+<div id="lista"></div>
+<div id="respondidas" style="display:none"></div>
+<script>
+const perguntas = [
+  {anuncio: 'Fone Bluetooth X200', texto: 'Tem garantia?', autor: 'comprador1'},
+  {anuncio: 'Capinha iPhone 15', texto: 'Serve no iPhone 15 Pro Max?', autor: 'comprador2'},
+];
+function render() {
+  const lista = document.getElementById('lista');
+  lista.innerHTML = '';
+  perguntas.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card-pergunta';
+    card.innerHTML = '<div class="anuncio"></div><p class="pergunta-texto"></p><small class="autor"></small>' +
+      '<button class="btn-responder">Responder</button>' +
+      '<div class="area" style="display:none"><textarea class="resp"></textarea><button class="btn-enviar">Enviar resposta</button></div>';
+    card.querySelector('.anuncio').textContent = p.anuncio;
+    card.querySelector('.pergunta-texto').textContent = p.texto;
+    card.querySelector('.autor').textContent = p.autor;
+    card.querySelector('.btn-responder').onclick = () => { card.querySelector('.area').style.display = 'block'; };
+    card.querySelector('.btn-enviar').onclick = () => {
+      const r = card.querySelector('.resp').value;
+      if (!r) return;
+      perguntas.splice(i, 1);
+      const feita = document.createElement('div');
+      feita.textContent = p.texto + ' => ' + r;
+      document.getElementById('respondidas').appendChild(feita);
+      render();
+    };
+    lista.appendChild(card);
+  });
+}
+render();
+</script>
+</body></html>

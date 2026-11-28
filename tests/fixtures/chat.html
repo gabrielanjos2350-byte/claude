@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Chat de teste</title>
+<style>
+body{font-family:sans-serif;display:flex;margin:0;width:1200px}
+#lista{width:260px;border-right:1px solid #ccc}
+.conv{padding:12px;border-bottom:1px solid #eee;cursor:pointer;position:relative}
+.badge{background:#e33;color:#fff;border-radius:8px;padding:0 6px;position:absolute;right:8px;top:10px}
+#painel{flex:1;display:flex;flex-direction:column;height:100vh}
+#cabecalho{padding:10px;font-weight:bold}
+#produto{padding:0 10px;color:#555}
+#thread{flex:1;display:flex;flex-direction:column;padding:10px;gap:6px}
+.linha{display:flex}
+.linha.cli{justify-content:flex-start}
+.linha.loja{justify-content:flex-end}
+.bolha{max-width:55%;padding:6px 10px;border-radius:8px;background:#eee}
+.linha.loja .bolha{background:#d9fdd3}
+.hora{font-size:10px;color:#888;margin-left:8px}
+</style></head>
+<body>
+<div id="lista"></div>
+<div id="painel">
+  <div id="cabecalho"></div>
+  <div id="produto"></div>
+  <div id="thread"></div>
+  <div id="rodape"><textarea id="campo" placeholder="Digite uma mensagem"></textarea><button id="enviar">Enviar</button></div>
+</div>
+<script>
+// ?classes=0 remove as classes que dizem quem escreveu (o agente precisa usar a posição na tela)
+const comClasses = new URLSearchParams(location.search).get('classes') !== '0';
+const conversas = [
+  {nome: 'Maria Souza', naoLida: true, produto: 'Camiseta Básica Algodão',
+   msgs: [['loja', 'Olá! Obrigado pela compra'], ['cli', 'Quando meu pedido vai ser enviado?']]},
+  {nome: 'joao_123', naoLida: true, produto: 'Tênis Runner 42',
+   msgs: [['cli', 'Oi'], ['cli', 'Esse tênis serve em pé largo?']]},
+  {nome: 'Ana Lima', naoLida: false, produto: '',
+   msgs: [['cli', 'Chegou certinho'], ['loja', 'Que ótimo!']]},
+];
+let aberta = null;
+function renderLista() {
+  const lista = document.getElementById('lista');
+  lista.innerHTML = '';
+  for (const c of conversas) {
+    const d = document.createElement('div');
+    d.className = 'conv';
+    d.innerHTML = '<div class="nome"></div><div class="previa"></div>' + (c.naoLida ? '<span class="badge">1</span>' : '');
+    d.querySelector('.nome').textContent = c.nome;
+    d.querySelector('.previa').textContent = c.msgs[c.msgs.length - 1][1].slice(0, 25);
+    d.onclick = () => abrir(c);
+    lista.appendChild(d);
+  }
+}
+function renderThread() {
+  const t = document.getElementById('thread');
+  t.innerHTML = '';
+  if (!aberta) return;
+  document.getElementById('cabecalho').textContent = aberta.nome;
+  document.getElementById('produto').textContent = aberta.produto;
+  for (const [autor, texto] of aberta.msgs) {
+    const linha = document.createElement('div');
+    linha.className = 'linha ' + autor;
+    const b = document.createElement('div');
+    b.className = 'bolha' + (comClasses ? (autor === 'cli' ? ' msg-in' : ' msg-out') : '');
+    b.innerHTML = '<span class="txt"></span><span class="hora">10:32</span>';
+    b.querySelector('.txt').textContent = texto;
+    linha.appendChild(b);
+    t.appendChild(linha);
+  }
+}
+function abrir(c) { aberta = c; c.naoLida = false; renderLista(); renderThread(); }
+document.getElementById('enviar').onclick = () => {
+  const campo = document.getElementById('campo');
+  if (!aberta || !campo.value.trim()) return;
+  aberta.msgs.push(['loja', campo.value]);
+  campo.value = '';
+  // como nos sites reais: a conversa respondida sobe para o topo da lista
+  conversas.splice(conversas.indexOf(aberta), 1);
+  conversas.unshift(aberta);
+  renderLista(); renderThread();
+  window.enviadas = (window.enviadas || 0) + 1;
+};
+renderLista();
+</script>
+</body></html>

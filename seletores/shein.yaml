@@ -1,0 +1,22 @@
+# Shein — chat com clientes no portal do vendedor.
+# Na calibração, abra a área de mensagens/atendimento e uma conversa; o endereço certo é salvo.
+nome: Shein
+canais:
+  chat:
+    descricao: Mensagens de clientes
+    url: https://sellerhub.shein.com/
+    layout: chat
+    limite_caracteres: 1000
+    aceita_aguarde: true
+    max_itens: 25
+    seletores:
+      item_conversa: ""
+      nao_lida: ""
+      nome_cliente: ""
+      produto: ""
+      mensagem: ""
+      mensagem_cliente: ""
+      mensagem_loja: ""
+      texto_mensagem: ""
+      campo_mensagem: "textarea, [contenteditable='true']"
+      botao_enviar: ""

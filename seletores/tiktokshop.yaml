@@ -1,0 +1,22 @@
+# TikTok Shop — "Mensagens de clientes" na Central do Vendedor (seller-br.tiktok.com).
+# Na calibração, abra o atendimento ao cliente e uma conversa; o endereço certo é salvo.
+nome: TikTok Shop
+canais:
+  chat:
+    descricao: Atendimento ao cliente
+    url: https://seller-br.tiktok.com/homepage
+    layout: chat
+    limite_caracteres: 1000
+    aceita_aguarde: true
+    max_itens: 25
+    seletores:
+      item_conversa: ""
+      nao_lida: ""
+      nome_cliente: ""
+      produto: ""
+      mensagem: ""
+      mensagem_cliente: ""
+      mensagem_loja: ""
+      texto_mensagem: ""
+      campo_mensagem: "textarea, [contenteditable='true']"
+      botao_enviar: ""

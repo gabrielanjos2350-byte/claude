@@ -1,0 +1,92 @@
+# =====================================================================================
+#  CONFIGURAÇÃO DO AGENTE DE ATENDIMENTO
+#  Copie este arquivo para config.yaml e edite. Ele é relido a cada ciclo.
+# =====================================================================================
+
+# De quantos em quantos minutos o agente verifica os chats.
+intervalo_minutos: 30
+
+# true  = o agente lê as conversas e só MOSTRA o que responderia (nada é enviado).
+# false = modo real: responde clientes e manda perguntas para o seu WhatsApp.
+# Comece com true, confira o relatório (python -m agente relatorio) e depois mude para false.
+modo_simulacao: true
+
+# Opcional: só atende neste horário (formato 24h). Apague o bloco para atender 24 horas.
+# janela_funcionamento:
+#   inicio: "07:00"
+#   fim: "23:00"
+
+ia:
+  modelo: claude-opus-5-5     # pode trocar por claude-sonnet-5-5 ou claude-haiku-5-5 (mais baratos)
+  esforco: low                # low | medium | high — quanto a IA "pensa" em cada resposta
+  confianca_minima: 0.75      # abaixo disso, em vez de responder, manda para o seu WhatsApp
+
+navegador:
+  modo: perfil                # perfil = o agente abre o Chrome com perfis próprios (recomendado)
+                              # cdp    = conecta num Chrome já aberto com --remote-debugging-port=9222
+  pasta_perfis: perfis        # onde ficam salvas as sessões (logins) de cada perfil
+  canal: chrome               # usa o Google Chrome instalado no computador
+  invisivel: false            # true = roda o Chrome escondido (só depois que tudo estiver funcionando)
+  cdp_url: http://localhost:9222
+
+whatsapp:
+  ativo: true
+  metodo: web                 # web = WhatsApp Web no Chrome do agente | cloud_api = API oficial da Meta
+  perfil: principal           # perfil do Chrome onde o WhatsApp Web fica logado
+  numero_dono: "5511999999999"   # quem recebe as perguntas difíceis: DDI + DDD + número, só dígitos
+  # cloud_api:
+  #   phone_number_id: ""       # da sua conta WhatsApp Business (token vai no .env: WHATSAPP_TOKEN)
+
+respostas:
+  # Enviada ao cliente quando a pergunta vai para você (não é usada em perguntas do Mercado Livre,
+  # que só aceitam uma resposta).
+  enviar_aguarde_ao_escalar: true
+  mensagem_aguarde: "Olá! Recebemos sua mensagem e já estamos verificando. Em breve te respondemos 😊"
+  # true = a IA melhora a redação da sua resposta do WhatsApp antes de mandar ao cliente (sem mudar o conteúdo)
+  polir_resposta_do_dono: true
+  assinatura: ""              # ex.: "Equipe Loja X" (vai no fim de toda resposta)
+
+# -------------------------------------------------------------------------------------
+#  LOJAS — cadastre todas. plataforma: shopee | mercadolivre | tiktokshop | shein
+#  perfil: lojas de plataformas DIFERENTES podem ficar no mesmo perfil.
+#          Duas contas da MESMA plataforma precisam de perfis diferentes (ex.: principal, loja2).
+#  informacoes: tudo que o agente pode usar para responder (prazos, políticas, horários...).
+# -------------------------------------------------------------------------------------
+lojas:
+  - id: shopee_principal
+    nome: Minha Loja
+    plataforma: shopee
+    perfil: principal
+    informacoes: |
+      Postamos os pedidos em até 2 dias úteis após a confirmação do pagamento.
+      Enviamos para todo o Brasil pelas transportadoras da Shopee.
+      Trocas e devoluções: até 7 dias após o recebimento, pelo app da Shopee (Pedido > Solicitar devolução).
+      Todos os produtos têm nota fiscal.
+
+  - id: ml_principal
+    nome: Minha Loja
+    plataforma: mercadolivre
+    perfil: principal
+    canais: [perguntas, mensagens]
+    informacoes: |
+      Postamos em até 24 horas úteis. Produtos novos, com nota fiscal e garantia de 90 dias.
+
+  - id: tiktok_principal
+    nome: Minha Loja
+    plataforma: tiktokshop
+    perfil: principal
+    ativo: false               # mude para true depois de fazer login e calibrar
+
+  - id: shein_principal
+    nome: Minha Loja
+    plataforma: shein
+    perfil: principal
+    ativo: false
+
+  # Exemplo de segunda conta Shopee (precisa de outro perfil):
+  # - id: shopee_loja2
+  #   nome: Loja Dois
+  #   plataforma: shopee
+  #   perfil: loja2
+  #   informacoes: |
+  #     ...

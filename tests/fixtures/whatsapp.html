@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>WhatsApp de teste</title></head>
+<body>
+<div id="main">
+  <div id="msgs"></div>
+  <footer><div contenteditable="true" id="compose" style="min-height:20px;border:1px solid #ccc"></div></footer>
+</div>
+<script>
+let seq = 0;
+// Igual ao WhatsApp Web: emojis viram <img alt="...">
+function comEmojiImg(texto) {
+  const span = document.createElement('span');
+  span.className = 'selectable-text copyable-text';
+  for (const parte of texto.split(/(🤖)/u)) {
+    if (parte === '🤖') { const img = document.createElement('img'); img.alt = '🤖'; img.className = 'emoji'; span.appendChild(img); }
+    else span.appendChild(document.createTextNode(parte));
+  }
+  return span;
+}
+function add(direcao, texto, citado) {
+  const wrap = document.createElement('div');
+  wrap.setAttribute('data-id', (direcao === 'in' ? 'false_' : 'true_') + 'chat_' + (++seq));
+  const msg = document.createElement('div');
+  msg.className = 'message-' + direcao;
+  const copy = document.createElement('div');
+  copy.className = 'copyable-text';
+  copy.setAttribute('data-pre-plain-text', '[10:0' + seq + ', 28/11/2026] Pessoa: ');
+  if (citado) {
+    const q = document.createElement('div');
+    q.className = 'quoted';
+    q.appendChild(comEmojiImg(citado));
+    copy.appendChild(q);
+  }
+  copy.appendChild(comEmojiImg(texto));
+  msg.appendChild(copy);
+  wrap.appendChild(msg);
+  document.getElementById('msgs').appendChild(wrap);
+}
+window.addIn = (t, citado) => add('in', t, citado);
+add('in', 'mensagem antiga #ABCD que não deve ser processada');
+const compose = document.getElementById('compose');
+compose.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    const t = compose.innerText.trim();
+    if (t) add('out', t);
+    compose.innerHTML = '';
+  }
+});
+</script>
+</body></html>

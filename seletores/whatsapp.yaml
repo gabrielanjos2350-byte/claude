@@ -1,0 +1,9 @@
+# WhatsApp Web. Se o WhatsApp mudar o site e o agente parar de enviar/ler, ajuste aqui
+# (ou sobrescreva em config.yaml > whatsapp > seletores).
+seletores:
+  campo: "footer div[contenteditable='true']"
+  mensagem: "div.message-in, div.message-out"
+  texto: "span.selectable-text"
+  meta: "[data-pre-plain-text]"
+  qr_code: "canvas[aria-label], div[data-ref] canvas"
+  numero_invalido: "div[data-animate-modal-popup='true']:has-text('inválido'), div[data-animate-modal-popup='true']:has-text('invalid')"

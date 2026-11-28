@@ -1,0 +1,23 @@
+# Shopee — página de chat com compradores na Central do Vendedor.
+# Os seletores vazios são preenchidos pelo comando:  python -m agente calibrar --loja <id>
+# (o resultado fica em dados/seletores/shopee.chat.yaml e tem prioridade sobre este arquivo)
+nome: Shopee
+canais:
+  chat:
+    descricao: Chat com compradores
+    url: https://seller.shopee.com.br/webchat/conversations   # confirme durante a calibração
+    layout: chat
+    limite_caracteres: 1000
+    aceita_aguarde: true
+    max_itens: 25
+    seletores:
+      item_conversa: ""
+      nao_lida: ""
+      nome_cliente: ""
+      produto: ""
+      mensagem: ""
+      mensagem_cliente: ""
+      mensagem_loja: ""
+      texto_mensagem: ""
+      campo_mensagem: "textarea, [contenteditable='true']"
+      botao_enviar: ""

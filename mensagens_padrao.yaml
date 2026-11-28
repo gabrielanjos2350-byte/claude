@@ -1,0 +1,60 @@
+# =====================================================================================
+#  MENSAGENS PADRÃO
+#  São a base das respostas do agente. Ele adapta a saudação e o contexto, mas mantém os fatos.
+#  Edite à vontade — o arquivo é relido a cada ciclo.
+#
+#  Campos:
+#    id:          nome curto e único (sem espaços)
+#    quando:      em que situação usar (escreva como você explicaria a um funcionário novo)
+#    resposta:    o texto base
+#    lojas:       (opcional) lista de ids de loja; vazio = vale para todas
+#    plataformas: (opcional) shopee, mercadolivre, tiktokshop, shein; vazio = todas
+#
+#  Dica: o que não estiver aqui nem nas "informacoes" da loja vai para o seu WhatsApp,
+#  e o agente aprende com a sua resposta.
+# =====================================================================================
+mensagens:
+  - id: saudacao
+    quando: O cliente só cumprimentou ou perguntou se tem alguém atendendo.
+    resposta: Olá! Tudo bem? Como posso te ajudar? 😊
+
+  - id: disponibilidade
+    quando: Pergunta se o produto está disponível / tem em estoque / pode comprar.
+    resposta: Olá! Sim, se o anúncio está ativo e com a variação disponível para seleção, temos em estoque. Pode fazer seu pedido tranquilo 😊
+
+  - id: prazo_postagem
+    quando: Pergunta quando o pedido será enviado/postado.
+    resposta: Olá! Postamos seu pedido em até 2 dias úteis após a confirmação do pagamento. Assim que for enviado, o código de rastreio aparece no seu pedido no aplicativo.
+
+  - id: prazo_entrega
+    quando: Pergunta quanto tempo demora para chegar ou qual o frete.
+    resposta: Olá! O prazo de entrega e o valor do frete aparecem na página do produto e no carrinho, calculados pelo seu CEP. Depois do envio você acompanha tudo pelo rastreio no aplicativo.
+
+  - id: rastreio
+    quando: Pergunta onde está o pedido ou pede o código de rastreio.
+    resposta: Olá! Você acompanha a entrega em tempo real pela página do seu pedido no aplicativo, onde aparece o código de rastreio assim que o pedido é postado.
+
+  - id: troca_devolucao
+    quando: Quer trocar ou devolver um produto, ou pergunta como funciona a troca.
+    resposta: Olá! Sentimos muito pelo transtorno. A troca/devolução é feita pelo próprio aplicativo, na página do pedido, na opção de devolução/reembolso. Assim que você abrir a solicitação, nós acompanhamos e resolvemos o mais rápido possível.
+
+  - id: nota_fiscal
+    quando: Pergunta se tem nota fiscal.
+    resposta: Olá! Sim, todos os nossos produtos são enviados com nota fiscal.
+
+  - id: agradecimento
+    quando: O cliente agradeceu ou disse que recebeu e gostou.
+    resposta: Nós que agradecemos! Qualquer coisa estamos à disposição 😊
+
+  - id: cancelamento
+    quando: Quer cancelar o pedido.
+    resposta: Olá! O cancelamento é feito pelo aplicativo, na página do pedido. Se o pedido ainda não foi enviado, a solicitação costuma ser aprovada rapidinho.
+
+  - id: contato_externo
+    quando: Pede WhatsApp, telefone, Instagram ou quer comprar/pagar por fora da plataforma.
+    resposta: Olá! Por segurança, todo o atendimento e as compras acontecem aqui pela plataforma. Pode me mandar sua dúvida por aqui mesmo que te ajudo 😊
+
+  - id: ml_garantia
+    quando: Pergunta sobre garantia.
+    plataformas: [mercadolivre]
+    resposta: Olá! Sim, o produto tem garantia de 90 dias contra defeitos de fabricação. Qualquer problema, é só nos chamar por aqui.
