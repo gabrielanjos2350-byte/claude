@@ -87,7 +87,7 @@ class Agente:
         return f"{texto}\n{assinatura}" if assinatura else texto
 
     # ------------------------------------------------------------------ ciclo
-    def executar_ciclo(self) -> Counter:
+    def executar_ciclo(self, somente_lojas: set[str] | None = None) -> Counter:
         self.stats = Counter()
         inicio = datetime.now()
         self.db.sincronizar_padroes(self.cfg.mensagens_padrao)
@@ -110,7 +110,10 @@ class Agente:
                 log.info("Agente pausado pelo dono (#retomar para voltar). Lojas não processadas.")
             else:
                 for loja in self.cfg.lojas:
-                    if not loja.ativo:
+                    if somente_lojas is not None:
+                        if loja.id not in somente_lojas:
+                            continue
+                    elif not loja.ativo:
                         continue
                     for canal in loja.canais:
                         self._processar_canal_seguro(loja, canal)

@@ -337,6 +337,9 @@ class BaseConhecimento:
     def whatsapp_ja_lida(self, msg_id: str) -> bool:
         return bool(self._todos("SELECT 1 FROM whatsapp_lidas WHERE msg_id=?", (msg_id,)))
 
+    def desmarcar_whatsapp_lida(self, msg_id: str) -> None:
+        self._exec("DELETE FROM whatsapp_lidas WHERE msg_id=?", (msg_id,))
+
     def marcar_whatsapp_lida(self, msg_id: str) -> None:
         self._exec("INSERT OR IGNORE INTO whatsapp_lidas(msg_id, criado_em) VALUES(?, ?)", (msg_id, agora()))
 

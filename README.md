@@ -143,6 +143,13 @@ python -m agente simular --loja shopee_principal --produto "Tênis Runner 42" "S
 # Manda uma mensagem de teste para o seu WhatsApp
 python -m agente testar-whatsapp
 
+# Teste completo do WhatsApp (não precisa de loja calibrada): manda uma pergunta FALSA com um
+# código, espera você responder no WhatsApp e mostra o que seria enviado ao cliente e o que ele aprendeu
+python -m agente testar-whatsapp --ida-e-volta --loja shopee_principal
+
+# Um ciclo só de uma loja (mesmo que esteja com ativo: false)
+python -m agente ciclo --loja shopee_principal
+
 # Um ciclo completo em MODO SIMULAÇÃO (lê tudo, não envia nada)
 python -m agente ciclo
 python -m agente relatorio

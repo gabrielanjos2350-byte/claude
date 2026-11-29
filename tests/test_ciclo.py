@@ -132,3 +132,33 @@ def test_whatsapp_web_envia_e_le_respostas(pasta_config):
         respostas = [m.texto for m in wa.ler_respostas()]
         assert respostas == ["#K7P2 Serve sim", "#Q9RT Serve sim, pode comprar"]
         assert wa.ler_respostas() == []  # não lê duas vezes
+
+
+def test_teste_ida_e_volta_do_whatsapp(pasta_config):
+    from agente.teste_whatsapp import teste_ida_e_volta
+
+    cfg = carregar_config(pasta_config(simulacao=False))
+    db = BaseConhecimento(cfg.pasta_dados / "agente.db")
+    agente = Agente(cfg, cerebro=CerebroFalso(), db=db)
+    saida: list[str] = []
+    with Navegador(cfg.navegador) as nav:
+        pagina = nav.nova_pagina("teste")
+        wa = WhatsAppWeb(pagina, "5511999999999", db)
+        wa.URL = url_fixture("whatsapp.html") + "?phone={numero}"
+        agente.nav, agente.wa = nav, wa
+
+        def dono_responde(codigo):
+            pagina.evaluate("addIn('#ZZZZ mensagem que não é do teste')")
+            pagina.evaluate(f"addIn('#{codigo.lower()} Serve sim, a forma é larga')")
+
+        r = teste_ida_e_volta(agente, cfg.loja("shopee_teste"), "Serve em pé largo?", minutos=0.5, intervalo_s=0.3,
+                              ao_enviar=dono_responde, mostrar=saida.append)
+        assert r.status == "respondido"
+        assert r.resposta_cliente == "Olá! Serve sim, a forma é larga"
+        assert [i.pergunta for i in r.aprendido] == ["O tênis serve em pé largo?"]
+        assert db.listar_conhecimento(incluir_padrao=False) == []  # teste não deixa lixo no conhecimento
+        assert agente.simulacao is False  # volta ao modo original
+        textos = [m.texto for m in wa._mensagens_na_tela()]
+        assert any("(simulação)" in t and f"#{r.codigo}" in t for t in textos)
+        # a mensagem que não era do teste volta para a fila do ciclo normal
+        assert [m.texto for m in wa.ler_respostas()] == ["#ZZZZ mensagem que não é do teste"]

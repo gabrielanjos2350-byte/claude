@@ -74,8 +74,11 @@ def dentro_da_janela(janela: dict[str, str] | None, agora: datetime | None = Non
 # ---------------------------------------------------------------------- comandos
 def cmd_ciclo(args: argparse.Namespace, cfg: Config) -> None:
     from .ciclo import Agente
+    somente = None
+    if args.loja:
+        somente = {cfg.loja(l).id for l in args.loja}  # valida os ids
     with trava(cfg):
-        Agente(cfg).executar_ciclo()
+        Agente(cfg).executar_ciclo(somente_lojas=somente)
 
 
 def cmd_rodar(args: argparse.Namespace, cfg: Config) -> None:
@@ -171,6 +174,11 @@ def cmd_testar_whatsapp(args: argparse.Namespace, cfg: Config) -> None:
     from .navegador import Navegador
     from .whatsapp import WhatsAppCloudAPI, WhatsAppWeb, texto_simples
 
+    if not cfg.whatsapp["ativo"]:
+        raise SystemExit("O WhatsApp está desativado no config.yaml (whatsapp.ativo: false).")
+    if args.ida_e_volta:
+        _testar_ida_e_volta(args, cfg)
+        return
     db = BaseConhecimento(cfg.pasta_dados / "agente.db")
     if cfg.whatsapp["metodo"] == "cloud_api":
         WhatsAppCloudAPI(cfg.whatsapp["numero_dono"], cfg.whatsapp["cloud_api"]).enviar(
@@ -186,6 +194,25 @@ def cmd_testar_whatsapp(args: argparse.Namespace, cfg: Config) -> None:
         print(f"Mensagem enviada. Li {len(msgs)} mensagens nesse chat; últimas:")
         for m in msgs[-5:]:
             print(f"  - {m.texto[:100]}")
+
+
+def _testar_ida_e_volta(args: argparse.Namespace, cfg: Config) -> None:
+    from .ciclo import Agente
+    from .navegador import Navegador
+    from .teste_whatsapp import teste_ida_e_volta
+
+    loja = cfg.loja(args.loja) if args.loja else cfg.lojas[0]
+    with trava(cfg):
+        agente = Agente(cfg)
+        agente.db.sincronizar_padroes(cfg.mensagens_padrao)
+        with Navegador(cfg.navegador) as nav:
+            agente.nav = nav
+            agente.wa = agente._criar_whatsapp(nav)
+            r = teste_ida_e_volta(agente, loja, args.pergunta, args.produto, args.minutos,
+                                  manter_aprendizado=args.manter_aprendizado)
+            agente.nav = None
+    print("\n🎉 Teste de WhatsApp concluído com sucesso." if r.status == "respondido" else
+          "\nTeste não concluído (veja as mensagens acima).")
 
 
 def cmd_pendentes(args: argparse.Namespace, cfg: Config) -> None:
@@ -263,7 +290,9 @@ def montar_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("rodar", help="roda para sempre, um ciclo a cada N minutos")
     s.add_argument("--intervalo", type=int, help="minutos entre ciclos (padrão: do config)")
     s.set_defaults(func=cmd_rodar)
-    sub.add_parser("ciclo", help="roda um único ciclo e sai").set_defaults(func=cmd_ciclo)
+    s = sub.add_parser("ciclo", help="roda um único ciclo e sai")
+    s.add_argument("--loja", action="append", help="só esta loja (pode repetir; vale mesmo se estiver ativo: false)")
+    s.set_defaults(func=cmd_ciclo)
 
     s = sub.add_parser("login", help="abre o Chrome para você fazer login nas lojas e no WhatsApp Web")
     s.add_argument("--perfil", help="só este perfil")
@@ -281,8 +310,15 @@ def montar_parser() -> argparse.ArgumentParser:
     s.add_argument("mensagem", nargs="+", help="mensagem(ns) do cliente")
     s.set_defaults(func=cmd_simular)
 
-    sub.add_parser("testar-whatsapp", help="manda uma mensagem de teste para o seu WhatsApp").set_defaults(
-        func=cmd_testar_whatsapp)
+    s = sub.add_parser("testar-whatsapp", help="testa o WhatsApp (envio simples ou ida e volta completa)")
+    s.add_argument("--ida-e-volta", action="store_true",
+                   help="manda uma pergunta falsa, espera sua resposta no WhatsApp e mostra o que o agente faria")
+    s.add_argument("--loja", help="loja usada no teste (padrão: a primeira do config)")
+    s.add_argument("--pergunta", default="Boa tarde! Esse produto serve para quem tem o pé largo?")
+    s.add_argument("--produto", default="Produto de teste")
+    s.add_argument("--minutos", type=float, default=5, help="quanto tempo esperar sua resposta (padrão 5)")
+    s.add_argument("--manter-aprendizado", action="store_true", help="guarda o que for aprendido no teste")
+    s.set_defaults(func=cmd_testar_whatsapp)
 
     s = sub.add_parser("pendentes", help="lista perguntas aguardando sua resposta")
     s.add_argument("--todos", action="store_true", help="inclui as já respondidas")
