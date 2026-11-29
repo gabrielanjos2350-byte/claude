@@ -167,8 +167,24 @@ python -m agente rodar
 
 Deixe a janela aberta. Ele faz um ciclo agora e depois a cada `intervalo_minutos` (30 por padrão). Para facilitar, use os atalhos:
 
-- **Windows:** dê dois cliques em `iniciar_agente.bat` (para iniciar junto com o Windows, coloque um atalho dele na pasta que abre com `Win+R` → `shell:startup`).
+- **Windows:** dê dois cliques em `iniciar_agente.bat` (para iniciar junto com o Windows, rode uma vez `instalar_inicio_automatico.bat`).
 - **Mac/Linux:** `./iniciar_agente.sh`
+
+### Se o computador desligar ou reiniciar
+
+O agente **não volta do zero**. Tudo fica salvo no computador: o que ele aprendeu, o histórico, as perguntas aguardando você (`dados/`), os logins das lojas e do WhatsApp Web (`perfis/`) e a calibração. Quando ele liga de novo:
+
+- manda no seu WhatsApp **"▶️ Agente ligado"**, com quantas perguntas estão aguardando você;
+- lê as respostas que você mandou no WhatsApp enquanto ele estava desligado e entrega aos clientes;
+- responde as mensagens de clientes que chegaram nesse meio-tempo (elas continuam como não lidas na plataforma);
+- se você tinha mandado `#pausar`, continua pausado até você mandar `#retomar`.
+
+Você não precisa mandar nenhuma mensagem para reativar. Só precisa que o programa abra de novo:
+
+- **Windows:** rode uma vez `instalar_inicio_automatico.bat`. A partir daí o agente abre sozinho (minimizado) sempre que você entrar no Windows, esperando 1 minuto para a internet conectar. Para desfazer: `remover_inicio_automatico.bat`. Dicas: deixe o Windows entrar sem senha (ou faça login depois de religar) e desative a suspensão em *Configurações > Sistema > Energia*, porque com o computador suspenso o agente também para.
+- **Mac/Linux:** adicione `iniciar_agente.sh` aos itens de início de sessão do sistema.
+
+Logins das plataformas podem expirar depois de algumas semanas, independentemente de desligar. Quando isso acontecer, o agente avisa no WhatsApp e você roda `python -m agente login`.
 
 Opcional no `config.yaml`: `janela_funcionamento` (só atender em certo horário) e `navegador.invisivel: true` (Chrome escondido — use só depois que tudo estiver funcionando).
 

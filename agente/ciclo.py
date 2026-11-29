@@ -87,7 +87,7 @@ class Agente:
         return f"{texto}\n{assinatura}" if assinatura else texto
 
     # ------------------------------------------------------------------ ciclo
-    def executar_ciclo(self, somente_lojas: set[str] | None = None) -> Counter:
+    def executar_ciclo(self, somente_lojas: set[str] | None = None, aviso_inicial: bool = False) -> Counter:
         self.stats = Counter()
         inicio = datetime.now()
         self.db.sincronizar_padroes(self.cfg.mensagens_padrao)
@@ -105,6 +105,8 @@ class Agente:
             except Exception as e:
                 log.exception("Erro lendo o WhatsApp: %s", e)
             self.reentregar_pendentes()
+            if aviso_inicial and self.cfg.whatsapp.get("avisar_ao_ligar", True):
+                self._aviso_ligado()
 
             if self.db.obter_estado("pausado") == "1":
                 log.info("Agente pausado pelo dono (#retomar para voltar). Lojas não processadas.")
@@ -123,6 +125,16 @@ class Agente:
         log.info("===== Ciclo concluído em %ds: %s | tokens: entrada %d (cache %d), saída %d =====",
                  duracao, dict(self.stats) or "nada novo", u["entrada"], u["cache_lido"], u["saida"])
         return self.stats
+
+    def _aviso_ligado(self) -> None:
+        """Avisa no WhatsApp que o agente (re)começou, por exemplo depois de o computador ser religado."""
+        pendentes = len(self.db.escalonamentos("pendente"))
+        partes = [f"▶️ Agente ligado às {datetime.now().strftime('%H:%M')}"
+                  f" ({'modo simulação' if self.simulacao else 'respondendo clientes'})."]
+        if self.db.obter_estado("pausado") == "1":
+            partes.append("Atenção: continuo PAUSADO (mande #retomar para voltar a responder).")
+        partes.append(f"Perguntas aguardando você: {pendentes}." if pendentes else "Nenhuma pergunta aguardando você.")
+        self._avisar_dono(" ".join(partes))
 
     def _processar_canal_seguro(self, loja: Loja, canal: Canal) -> None:
         try:

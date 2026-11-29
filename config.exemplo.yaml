@@ -34,6 +34,7 @@ whatsapp:
   metodo: web                 # web = WhatsApp Web no Chrome do agente | cloud_api = API oficial da Meta
   perfil: principal           # perfil do Chrome onde o WhatsApp Web fica logado
   numero_dono: "5511999999999"   # quem recebe as perguntas difíceis: DDI + DDD + número, só dígitos
+  avisar_ao_ligar: true       # manda "Agente ligado" no WhatsApp quando o agente (re)começa
   # cloud_api:
   #   phone_number_id: ""       # da sua conta WhatsApp Business (token vai no .env: WHATSAPP_TOKEN)
 

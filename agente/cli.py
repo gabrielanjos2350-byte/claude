@@ -91,12 +91,14 @@ def cmd_rodar(args: argparse.Namespace, cfg: Config) -> None:
     with trava(cfg):
         db = BaseConhecimento(cfg.pasta_dados / "agente.db")
         log.info("Agente iniciado: um ciclo a cada %d minutos. Ctrl+C para parar.", intervalo)
+        primeiro = True
         while True:
             inicio = datetime.now()
             try:
                 cfg = carregar_config(cfg.caminho)  # pega edições do config/mensagens padrão sem reiniciar
                 if dentro_da_janela(cfg.janela):
-                    Agente(cfg, db=db).executar_ciclo()
+                    Agente(cfg, db=db).executar_ciclo(aviso_inicial=primeiro)
+                    primeiro = False
                 else:
                     log.info("Fora do horário de funcionamento (%s); pulando este ciclo.", cfg.janela)
             except anthropic.AuthenticationError:

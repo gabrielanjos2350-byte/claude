@@ -162,3 +162,17 @@ def test_teste_ida_e_volta_do_whatsapp(pasta_config):
         assert any("(simulação)" in t and f"#{r.codigo}" in t for t in textos)
         # a mensagem que não era do teste volta para a fila do ciclo normal
         assert [m.texto for m in wa.ler_respostas()] == ["#ZZZZ mensagem que não é do teste"]
+
+
+def test_aviso_quando_o_agente_liga_de_novo(pasta_config):
+    cfg = carregar_config(pasta_config(simulacao=True))
+    db = BaseConhecimento(cfg.pasta_dados / "agente.db")
+    db.criar_escalonamento("shopee_teste", "chat", "x", None, "x", "", "pergunta antiga", "ctx", "h")
+    db.definir_estado("pausado", "1")  # estado salvo antes de desligar o computador
+    wa = WhatsAppFalso()
+    _agente(cfg, db, wa, CerebroFalso()).executar_ciclo(aviso_inicial=True)
+    aviso = next(m for m in wa.enviadas if "Agente ligado" in m)
+    assert "PAUSADO" in aviso and "Perguntas aguardando você: 1." in aviso
+    wa.enviadas.clear()
+    _agente(cfg, db, wa, CerebroFalso()).executar_ciclo()  # ciclos seguintes não repetem o aviso
+    assert not any("Agente ligado" in m for m in wa.enviadas)
